@@ -1,0 +1,260 @@
+#include <iostream>
+using namespace std;
+
+class node {
+private:
+    node* nextptr;
+    node* prevptr;
+    int element;
+public:
+    node(int e = 0, node* next = nullptr, node* prev = nullptr);
+    int retrieve() const;
+    node* next() const;
+    node* prev() const;
+    void setnext(node* n);
+    void setprev(node* p);
+    void setelement(int e);
+};
+
+node::node(int e, node* n, node* p) : element(e), nextptr(n), prevptr(p) {}
+
+int node::retrieve() const {
+    return element;
+}
+
+node* node::next() const {
+    return nextptr;
+}
+
+node* node::prev() const {
+    return prevptr;
+}
+
+void node::setnext(node* n) {
+    nextptr = n;
+}
+
+void node::setprev(node* p) {
+    prevptr = p;
+}
+
+void node::setelement(int e) {
+    element = e;
+}
+
+class doubly_linked_list {
+private:
+    node* list_head;
+    node* list_tail;
+public:
+    doubly_linked_list();
+    node* head() const;
+    node* tail() const;
+    int front() const;
+    int end() const;
+    void display() const;
+    void display_reverse() const;
+    int size() const;
+    int count(int value) const;
+    void push_front(int n);
+    int pop_front();
+    void push_end(int n);
+    int pop_end();
+    void erase(int value);
+    bool is_empty() const;
+    ~doubly_linked_list();
+};
+
+doubly_linked_list::doubly_linked_list() : list_head(nullptr), list_tail(nullptr) {}
+
+node* doubly_linked_list::head() const {
+    return list_head;
+}
+
+node* doubly_linked_list::tail() const {
+    return list_tail;
+}
+
+int doubly_linked_list::front() const {
+    if (list_head == nullptr) {
+        throw "underflow";
+    }
+    return list_head->retrieve();
+}
+
+int doubly_linked_list::end() const {
+    if (list_tail == nullptr) {
+        throw "underflow";
+    }
+    return list_tail->retrieve();
+}
+
+bool doubly_linked_list::is_empty() const {
+    return list_head == nullptr;
+}
+
+void doubly_linked_list::display() const {
+    if (list_head == nullptr) {
+        cout << "List is empty" << endl;
+        return;
+    }
+    cout << "List (forward): ";
+    for (node* ptr = list_head; ptr != nullptr; ptr = ptr->next()) {
+        cout << ptr->retrieve();
+        if (ptr->next() != nullptr) cout << " <-> ";
+    }
+    cout << endl;
+}
+
+
+int doubly_linked_list::size() const {
+    int count = 0;
+    for (node* ptr = list_head; ptr != nullptr; ptr = ptr->next()) {
+        count++;
+    }
+    return count;
+}
+
+int doubly_linked_list::count(int value) const {
+    int cnt = 0;
+    for (node* ptr = list_head; ptr != nullptr; ptr = ptr->next()) {
+        if (ptr->retrieve() == value) {
+            cnt++;
+        }
+    }
+    return cnt;
+}
+
+void doubly_linked_list::push_front(int n) {
+    node* new_node = new node(n, list_head, nullptr);
+
+    if (list_head == nullptr) {
+        // Empty list
+        list_head = list_tail = new_node;
+    }
+    else {
+        list_head->setprev(new_node);
+        list_head = new_node;
+    }
+}
+
+
+int doubly_linked_list::pop_front() {
+    if (list_head == nullptr) {
+        throw "underflow";
+    }
+
+    int value = list_head->retrieve();
+    node* temp = list_head;
+
+    if (list_head == list_tail) {
+        // Only one node
+        list_head = list_tail = nullptr;
+    }
+    else {
+        list_head = list_head->next();
+        list_head->setprev(nullptr);
+    }
+
+    delete temp;
+    return value;
+}
+
+void doubly_linked_list::push_end(int n) {
+    node* new_node = new node(n, nullptr, list_tail);
+
+    if (list_tail == nullptr) {
+        // Empty list
+        list_head = list_tail = new_node;
+    }
+    else {
+        list_tail->setnext(new_node);
+        list_tail = new_node;
+    }
+}
+
+int doubly_linked_list::pop_end() {
+    if (list_tail == nullptr) {
+        throw "underflow";
+    }
+
+    int value = list_tail->retrieve();
+    node* temp = list_tail;
+
+    if (list_head == list_tail) {
+        // Only one node
+        list_head = list_tail = nullptr;
+    }
+    else {
+        list_tail = list_tail->prev();
+        list_tail->setnext(nullptr);
+    }
+
+    delete temp;
+    return value;
+}
+
+void doubly_linked_list::erase(int value) {
+    if (list_head == nullptr) {
+        return;
+    }
+
+    node* current = list_head;
+
+    while (current != nullptr) {
+        if (current->retrieve() == value) {
+            node* temp = current; 
+
+            // Update previous node's next pointer
+            if (current->prev() != nullptr) {
+                current->prev()->setnext(current->next());
+            }
+            else {
+                // Deleting head
+                list_head = current->next();
+            }
+
+            // Update next node's prev pointer
+            if (current->next() != nullptr) {
+                current->next()->setprev(current->prev());
+            }
+            else {
+                // Deleting tail
+                list_tail = current->prev();
+            }
+
+            current = current->next();
+            delete temp;
+        }
+        else {
+            current = current->next();
+        }
+    }
+}
+
+doubly_linked_list::~doubly_linked_list() {
+    while (list_head != nullptr) {
+        node* temp = list_head;
+        list_head = list_head->next();
+        delete temp;
+    }
+    list_tail = nullptr;
+}
+
+int main() {
+    doubly_linked_list l;
+    l.push_front(15);
+    l.display();
+    l.push_end(3);
+    l.push_end(10);
+    l.display();
+   
+    l.erase(10);
+    l.display();
+    l.pop_front();
+    l.display();
+   l.pop_end();
+    l.display();
+ 
+    return 0;
+}
